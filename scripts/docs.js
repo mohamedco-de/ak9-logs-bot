@@ -153,6 +153,54 @@ function permissionSection() {
   ].join('\n');
 }
 
+
+const LIBRARY_NOTES = {
+  'discord.js': 'مكتبة ديسكورد الرسمية — البوت كله مبني عليها: الاتصال بالـ gateway، الأوامر (سلاش وبادئة)، الإيمبدات، الأحداث (أعضاء/رسائل/رتب/صوت)، وطلب الـ API.',
+  '@discordjs/voice': 'بتدير الاتصال بالروم الصوتي: الدخول، البقاء متصل، وإعادة الاتصال — بتستخدمها ميزة الروم الصوتي 24/7 (`/صوت`).',
+  'libsodium-wrappers': 'تشفير الصوت اللي `@discordjs/voice` بيعتمد عليه. من غيرها الدخول للروم الصوتي بيرفض، عشان كده متنصبة كتبعية أساسية مش اختيارية.'
+};
+
+const TRANSITIVE_NOTE = {
+  'ws': 'اتصال WebSocket (بيجي مع discord.js و@discordjs/voice)',
+  'prism-media': 'معالجة الصوت/الفيديو (تبعية @discordjs/voice)',
+  '@snazzah/davey': 'تشفير الصوت E2EE الجديد في ديسكورد (تبعية @discordjs/voice)',
+  'discord-api-types': 'تعريفات أنواع ديسكورد (تبعية @discordjs/voice)',
+  'tslib': 'مساعدات TypeScript في وقت التشغيل (تبعية @discordjs/voice)'
+};
+
+function librarySection() {
+  const pkg = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'package.json'), 'utf8'));
+  const deps = pkg.dependencies || {};
+  const lines = [];
+  lines.push('| المكتبة | الإصدار | ليه موجودة وبتعمل إيه في البوت |');
+  lines.push('|---|---|---|');
+  for (const [name, version] of Object.entries(deps)) {
+    lines.push(`| \`${name}\` | \`${version}\` | ${LIBRARY_NOTES[name] || 'تبعية أساسية'} |`);
+  }
+  lines.push('');
+  const engines = String((pkg.engines && pkg.engines.node) || '>=18').replace(/^[>=^~\s]+/, '');
+  lines.push(`**نسخة Node:** البوت محتاج **Node ${engines}** أو أحدث (مختبَر على Node 22). السيرفر اللي شغال عليه دلوقتي عليه Node 22.24.0.`);
+  const installed = [];
+  for (const name of Object.keys(deps)) {
+    try {
+      const v = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'node_modules', name, 'package.json'), 'utf8')).version;
+      installed.push(`${name} ${v}`);
+    } catch (_) {
+      /* مش منصبة محليًا */
+    }
+  }
+  if (installed.length) lines.push('', `الإصدارات المثبتة فعليًا وقت بناء الملف: ${installed.join('، ')}.`);
+  lines.push('');
+  lines.push('**تبعيات بتتثبت تلقائيًا مع المكتبات اللي فوق** (مش بنستدعيها في الكود مباشرة):');
+  lines.push('');
+  for (const [name, note] of Object.entries(TRANSITIVE_NOTE)) {
+    lines.push(`- \`${name}\` — ${note}`);
+  }
+  lines.push('');
+  lines.push('كل المكتبات دي بتتنصب بأمر واحد `npm install`، ومفيش أي مكتبة محتاجة بناء أو مترجم (native build) على السيرفر.');
+  return lines.join('\n');
+}
+
 function buildReference() {
   return [
     START,
@@ -169,6 +217,10 @@ function buildReference() {
     '### صلاحيات البوت',
     '',
     permissionSection(),
+    '',
+    '## 14) المكتبات المستخدمة',
+    '',
+    librarySection(),
     END
   ].join('\n');
 }
@@ -191,4 +243,4 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = { buildReference, logSection, commandSection, permissionSection };
+module.exports = { buildReference, logSection, commandSection, permissionSection, librarySection };
