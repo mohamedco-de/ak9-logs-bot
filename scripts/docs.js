@@ -156,7 +156,7 @@ function permissionSection() {
 function buildReference() {
   return [
     START,
-    '## 11) اللوقات المستخدمة',
+    '## 13) اللوقات المستخدمة',
     '',
     '### اللوقات (الرومات اللي البوت بيعملها ويستخدمها)',
     '',
