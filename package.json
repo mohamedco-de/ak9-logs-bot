@@ -8,7 +8,8 @@
     "start": "node src/index.js",
     "deploy": "node src/commands/deploy.js",
     "test": "node --test test/*.test.js",
-    "selfcheck": "node scripts/selfcheck.js"
+    "selfcheck": "node scripts/selfcheck.js",
+    "docs": "node scripts/docs.js"
   },
   "engines": {
     "node": ">=18.17"
